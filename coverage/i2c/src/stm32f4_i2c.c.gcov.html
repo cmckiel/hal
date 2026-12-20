@@ -31,13 +31,13 @@
             <td class="headerValue">filtered.info</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntry">181</td>
-            <td class="headerCovTableEntry">187</td>
-            <td class="headerCovTableEntryHi">96.8 %</td>
+            <td class="headerCovTableEntry">190</td>
+            <td class="headerCovTableEntry">196</td>
+            <td class="headerCovTableEntryHi">96.9 %</td>
           </tr>
           <tr>
             <td class="headerItem">Date:</td>
-            <td class="headerValue">2026-05-30 17:56:54</td>
+            <td class="headerValue">2026-12-20 23:48:53</td>
             <td></td>
             <td class="headerItem">Functions:</td>
             <td class="headerCovTableEntry">11</td>
@@ -421,161 +421,175 @@
 <a name="351"><span class="lineNum">     351 </span><span class="lineCov">         11 :                 current_i2c_transaction-&gt;processing_state = HAL_I2C_TXN_STATE_PROCESSING;</span></a>
 <a name="352"><span class="lineNum">     352 </span>            : </a>
 <a name="353"><span class="lineNum">     353 </span>            :                 // Copy the transaction to memory that belongs to the ISR.</a>
-<a name="354"><span class="lineNum">     354 </span><span class="lineCov">         11 :                 _current_i2c_transaction = *current_i2c_transaction;</span></a>
-<a name="355"><span class="lineNum">     355 </span>            : </a>
-<a name="356"><span class="lineNum">     356 </span>            :                 // Set up the control variables.</a>
-<a name="357"><span class="lineNum">     357 </span><span class="lineCov">         11 :                 _error_occurred = false;</span></a>
-<a name="358"><span class="lineNum">     358 </span><span class="lineCov">         11 :                 _tx_position = 0;</span></a>
-<a name="359"><span class="lineNum">     359 </span><span class="lineCov">         11 :                 _rx_position = 0;</span></a>
+<a name="354"><span class="lineNum">     354 </span><span class="lineCov">         11 :                 _current_i2c_transaction.target_addr = current_i2c_transaction-&gt;target_addr;</span></a>
+<a name="355"><span class="lineNum">     355 </span><span class="lineCov">         11 :                 _current_i2c_transaction.i2c_op = current_i2c_transaction-&gt;i2c_op;</span></a>
+<a name="356"><span class="lineNum">     356 </span><span class="lineCov">         11 :                 _current_i2c_transaction.expected_bytes_to_tx = current_i2c_transaction-&gt;expected_bytes_to_tx;</span></a>
+<a name="357"><span class="lineNum">     357 </span><span class="lineCov">         11 :                 _current_i2c_transaction.expected_bytes_to_rx = current_i2c_transaction-&gt;expected_bytes_to_rx;</span></a>
+<a name="358"><span class="lineNum">     358 </span>            : </a>
+<a name="359"><span class="lineNum">     359 </span><span class="lineCov">         11 :                 _current_i2c_transaction.processing_state = current_i2c_transaction-&gt;processing_state;</span></a>
 <a name="360"><span class="lineNum">     360 </span>            : </a>
-<a name="361"><span class="lineNum">     361 </span><span class="lineCov">         11 :                 if (current_i2c_transaction-&gt;i2c_op == HAL_I2C_OP_WRITE ||</span></a>
-<a name="362"><span class="lineNum">     362 </span><span class="lineCov">          5 :                     current_i2c_transaction-&gt;i2c_op == HAL_I2C_OP_WRITE_READ)</span></a>
-<a name="363"><span class="lineNum">     363 </span>            :                 {</a>
-<a name="364"><span class="lineNum">     364 </span><span class="lineCov">          7 :                     _tx_in_progress = true;</span></a>
-<a name="365"><span class="lineNum">     365 </span><span class="lineCov">          7 :                     _rx_in_progress = false;</span></a>
-<a name="366"><span class="lineNum">     366 </span>            :                 }</a>
-<a name="367"><span class="lineNum">     367 </span><span class="lineCov">          4 :                 else if (current_i2c_transaction-&gt;i2c_op == HAL_I2C_OP_READ)</span></a>
-<a name="368"><span class="lineNum">     368 </span>            :                 {</a>
-<a name="369"><span class="lineNum">     369 </span><span class="lineCov">          4 :                     _tx_in_progress = false;</span></a>
-<a name="370"><span class="lineNum">     370 </span><span class="lineCov">          4 :                     _rx_in_progress = true;</span></a>
-<a name="371"><span class="lineNum">     371 </span>            :                 }</a>
-<a name="372"><span class="lineNum">     372 </span>            : </a>
-<a name="373"><span class="lineNum">     373 </span>            :                 // Send start</a>
-<a name="374"><span class="lineNum">     374 </span><span class="lineCov">         11 :                 I2C1-&gt;CR1 |= I2C_CR1_START;</span></a>
-<a name="375"><span class="lineNum">     375 </span>            :             }</a>
-<a name="376"><span class="lineNum">     376 </span>            :             else</a>
-<a name="377"><span class="lineNum">     377 </span>            :             {</a>
-<a name="378"><span class="lineNum">     378 </span>            :                 // Close out the invalid transaction and set error.</a>
-<a name="379"><span class="lineNum">     379 </span><span class="lineCov">          1 :                 status = HAL_STATUS_ERROR;</span></a>
-<a name="380"><span class="lineNum">     380 </span><span class="lineCov">          1 :                 current_i2c_transaction-&gt;actual_bytes_transmitted = 0;</span></a>
-<a name="381"><span class="lineNum">     381 </span><span class="lineCov">          1 :                 current_i2c_transaction-&gt;actual_bytes_received = 0;</span></a>
-<a name="382"><span class="lineNum">     382 </span><span class="lineCov">          1 :                 current_i2c_transaction-&gt;transaction_result = HAL_I2C_TXN_RESULT_FAIL;</span></a>
-<a name="383"><span class="lineNum">     383 </span><span class="lineCov">          1 :                 current_i2c_transaction-&gt;processing_state = HAL_I2C_TXN_STATE_COMPLETED;</span></a>
-<a name="384"><span class="lineNum">     384 </span><span class="lineCov">          1 :                 current_i2c_transaction = NULL;</span></a>
-<a name="385"><span class="lineNum">     385 </span>            :             }</a>
-<a name="386"><span class="lineNum">     386 </span>            :         }</a>
-<a name="387"><span class="lineNum">     387 </span>            :     }</a>
-<a name="388"><span class="lineNum">     388 </span>            : </a>
-<a name="389"><span class="lineNum">     389 </span><span class="lineCov">         23 :     NVIC_EnableIRQ(I2C1_EV_IRQn);</span></a>
-<a name="390"><span class="lineNum">     390 </span><span class="lineCov">         23 :     NVIC_EnableIRQ(I2C1_ER_IRQn);</span></a>
-<a name="391"><span class="lineNum">     391 </span>            :     // CRITICAL SECTION EXIT</a>
-<a name="392"><span class="lineNum">     392 </span>            : </a>
-<a name="393"><span class="lineNum">     393 </span><span class="lineCov">         23 :     return status;</span></a>
-<a name="394"><span class="lineNum">     394 </span>            : }</a>
-<a name="395"><span class="lineNum">     395 </span>            : </a>
-<a name="396"><span class="lineNum">     396 </span>            : /// @brief Just for testing.</a>
-<a name="397"><span class="lineNum">     397 </span>            : /// @warning Grave consequences if used in production code.</a>
-<a name="398"><span class="lineNum">     398 </span><span class="lineCov">         15 : void _test_fixture_hal_i2c_reset_internals()</span></a>
-<a name="399"><span class="lineNum">     399 </span>            : {</a>
-<a name="400"><span class="lineNum">     400 </span><span class="lineCov">         15 :     current_i2c_transaction = NULL;</span></a>
-<a name="401"><span class="lineNum">     401 </span>            : </a>
-<a name="402"><span class="lineNum">     402 </span><span class="lineCov">         15 :     _current_i2c_transaction.target_addr = 0;</span></a>
-<a name="403"><span class="lineNum">     403 </span><span class="lineCov">         15 :     _current_i2c_transaction.i2c_op = HAL_I2C_OP_WRITE;</span></a>
-<a name="404"><span class="lineNum">     404 </span><span class="lineCov">         15 :     _current_i2c_transaction.expected_bytes_to_tx = 0;</span></a>
-<a name="405"><span class="lineNum">     405 </span><span class="lineCov">         15 :     _current_i2c_transaction.expected_bytes_to_rx = 0;</span></a>
-<a name="406"><span class="lineNum">     406 </span><span class="lineCov">         15 :     _current_i2c_transaction.processing_state = HAL_I2C_TXN_STATE_CREATED;</span></a>
-<a name="407"><span class="lineNum">     407 </span><span class="lineCov">         15 :     _current_i2c_transaction.transaction_result = HAL_I2C_TXN_RESULT_NONE;</span></a>
-<a name="408"><span class="lineNum">     408 </span><span class="lineCov">         15 :     _current_i2c_transaction.actual_bytes_received = 0;</span></a>
-<a name="409"><span class="lineNum">     409 </span><span class="lineCov">         15 :     _current_i2c_transaction.actual_bytes_transmitted = 0;</span></a>
-<a name="410"><span class="lineNum">     410 </span><span class="lineCov">         15 :     memset((void*)_current_i2c_transaction.tx_data, 0, sizeof(_current_i2c_transaction.tx_data));</span></a>
-<a name="411"><span class="lineNum">     411 </span><span class="lineCov">         15 :     memset((void*)_current_i2c_transaction.rx_data, 0, sizeof(_current_i2c_transaction.rx_data));</span></a>
-<a name="412"><span class="lineNum">     412 </span>            : </a>
-<a name="413"><span class="lineNum">     413 </span><span class="lineCov">         15 :     _tx_position = 0;</span></a>
-<a name="414"><span class="lineNum">     414 </span><span class="lineCov">         15 :     _rx_position = 0;</span></a>
-<a name="415"><span class="lineNum">     415 </span><span class="lineCov">         15 :     _tx_last_byte_written = false;</span></a>
-<a name="416"><span class="lineNum">     416 </span><span class="lineCov">         15 :     _rx_last_byte_read = false;</span></a>
-<a name="417"><span class="lineNum">     417 </span><span class="lineCov">         15 :     _tx_in_progress = false;</span></a>
-<a name="418"><span class="lineNum">     418 </span><span class="lineCov">         15 :     _rx_in_progress = false;</span></a>
-<a name="419"><span class="lineNum">     419 </span><span class="lineCov">         15 :     _error_occurred = false;</span></a>
-<a name="420"><span class="lineNum">     420 </span><span class="lineCov">         15 : }</span></a>
-<a name="421"><span class="lineNum">     421 </span>            : </a>
-<a name="422"><span class="lineNum">     422 </span>            : // These pins are broken out right next to each other on the dev board.</a>
-<a name="423"><span class="lineNum">     423 </span>            : // And no interference from other peripherals.</a>
-<a name="424"><span class="lineNum">     424 </span>            : // PB8 - I2C1 SCL</a>
-<a name="425"><span class="lineNum">     425 </span>            : // PB9 - I2C1 SDA</a>
-<a name="426"><span class="lineNum">     426 </span>            : // Need to bring up bus from port B, set these pins in AF4.</a>
-<a name="427"><span class="lineNum">     427 </span><span class="lineCov">         15 : static void configure_gpio()</span></a>
-<a name="428"><span class="lineNum">     428 </span>            : {</a>
-<a name="429"><span class="lineNum">     429 </span>            :     // Enable Bus.</a>
-<a name="430"><span class="lineNum">     430 </span><span class="lineCov">         15 :     RCC-&gt;AHB1ENR |= RCC_AHB1ENR_GPIOBEN;</span></a>
-<a name="431"><span class="lineNum">     431 </span>            : </a>
-<a name="432"><span class="lineNum">     432 </span>            :     // Set PB8 (i2c1 SCL pin) mode to alternate function.</a>
-<a name="433"><span class="lineNum">     433 </span><span class="lineCov">         15 :     GPIOB-&gt;MODER &amp;= ~BIT_16;</span></a>
-<a name="434"><span class="lineNum">     434 </span><span class="lineCov">         15 :     GPIOB-&gt;MODER |= BIT_17;</span></a>
+<a name="361"><span class="lineNum">     361 </span><span class="lineCov">         11 :                 _current_i2c_transaction.transaction_result = HAL_I2C_TXN_RESULT_NONE;</span></a>
+<a name="362"><span class="lineNum">     362 </span><span class="lineCov">         11 :                 _current_i2c_transaction.actual_bytes_received = 0;</span></a>
+<a name="363"><span class="lineNum">     363 </span><span class="lineCov">         11 :                 _current_i2c_transaction.actual_bytes_transmitted = 0;</span></a>
+<a name="364"><span class="lineNum">     364 </span>            : </a>
+<a name="365"><span class="lineNum">     365 </span><span class="lineCov">         15 :                 for (int i = 0; i &lt; _current_i2c_transaction.expected_bytes_to_tx; ++i)</span></a>
+<a name="366"><span class="lineNum">     366 </span>            :                 {</a>
+<a name="367"><span class="lineNum">     367 </span><span class="lineCov">          4 :                     _current_i2c_transaction.tx_data[i] = current_i2c_transaction-&gt;tx_data[i];</span></a>
+<a name="368"><span class="lineNum">     368 </span>            :                 }</a>
+<a name="369"><span class="lineNum">     369 </span>            : </a>
+<a name="370"><span class="lineNum">     370 </span>            :                 // Set up the control variables.</a>
+<a name="371"><span class="lineNum">     371 </span><span class="lineCov">         11 :                 _error_occurred = false;</span></a>
+<a name="372"><span class="lineNum">     372 </span><span class="lineCov">         11 :                 _tx_position = 0;</span></a>
+<a name="373"><span class="lineNum">     373 </span><span class="lineCov">         11 :                 _rx_position = 0;</span></a>
+<a name="374"><span class="lineNum">     374 </span>            : </a>
+<a name="375"><span class="lineNum">     375 </span><span class="lineCov">         11 :                 if (current_i2c_transaction-&gt;i2c_op == HAL_I2C_OP_WRITE ||</span></a>
+<a name="376"><span class="lineNum">     376 </span><span class="lineCov">          5 :                     current_i2c_transaction-&gt;i2c_op == HAL_I2C_OP_WRITE_READ)</span></a>
+<a name="377"><span class="lineNum">     377 </span>            :                 {</a>
+<a name="378"><span class="lineNum">     378 </span><span class="lineCov">          7 :                     _tx_in_progress = true;</span></a>
+<a name="379"><span class="lineNum">     379 </span><span class="lineCov">          7 :                     _rx_in_progress = false;</span></a>
+<a name="380"><span class="lineNum">     380 </span>            :                 }</a>
+<a name="381"><span class="lineNum">     381 </span><span class="lineCov">          4 :                 else if (current_i2c_transaction-&gt;i2c_op == HAL_I2C_OP_READ)</span></a>
+<a name="382"><span class="lineNum">     382 </span>            :                 {</a>
+<a name="383"><span class="lineNum">     383 </span><span class="lineCov">          4 :                     _tx_in_progress = false;</span></a>
+<a name="384"><span class="lineNum">     384 </span><span class="lineCov">          4 :                     _rx_in_progress = true;</span></a>
+<a name="385"><span class="lineNum">     385 </span>            :                 }</a>
+<a name="386"><span class="lineNum">     386 </span>            : </a>
+<a name="387"><span class="lineNum">     387 </span>            :                 // Send start</a>
+<a name="388"><span class="lineNum">     388 </span><span class="lineCov">         11 :                 I2C1-&gt;CR1 |= I2C_CR1_START;</span></a>
+<a name="389"><span class="lineNum">     389 </span>            :             }</a>
+<a name="390"><span class="lineNum">     390 </span>            :             else</a>
+<a name="391"><span class="lineNum">     391 </span>            :             {</a>
+<a name="392"><span class="lineNum">     392 </span>            :                 // Close out the invalid transaction and set error.</a>
+<a name="393"><span class="lineNum">     393 </span><span class="lineCov">          1 :                 status = HAL_STATUS_ERROR;</span></a>
+<a name="394"><span class="lineNum">     394 </span><span class="lineCov">          1 :                 current_i2c_transaction-&gt;actual_bytes_transmitted = 0;</span></a>
+<a name="395"><span class="lineNum">     395 </span><span class="lineCov">          1 :                 current_i2c_transaction-&gt;actual_bytes_received = 0;</span></a>
+<a name="396"><span class="lineNum">     396 </span><span class="lineCov">          1 :                 current_i2c_transaction-&gt;transaction_result = HAL_I2C_TXN_RESULT_FAIL;</span></a>
+<a name="397"><span class="lineNum">     397 </span><span class="lineCov">          1 :                 current_i2c_transaction-&gt;processing_state = HAL_I2C_TXN_STATE_COMPLETED;</span></a>
+<a name="398"><span class="lineNum">     398 </span><span class="lineCov">          1 :                 current_i2c_transaction = NULL;</span></a>
+<a name="399"><span class="lineNum">     399 </span>            :             }</a>
+<a name="400"><span class="lineNum">     400 </span>            :         }</a>
+<a name="401"><span class="lineNum">     401 </span>            :     }</a>
+<a name="402"><span class="lineNum">     402 </span>            : </a>
+<a name="403"><span class="lineNum">     403 </span><span class="lineCov">         23 :     NVIC_EnableIRQ(I2C1_EV_IRQn);</span></a>
+<a name="404"><span class="lineNum">     404 </span><span class="lineCov">         23 :     NVIC_EnableIRQ(I2C1_ER_IRQn);</span></a>
+<a name="405"><span class="lineNum">     405 </span>            :     // CRITICAL SECTION EXIT</a>
+<a name="406"><span class="lineNum">     406 </span>            : </a>
+<a name="407"><span class="lineNum">     407 </span><span class="lineCov">         23 :     return status;</span></a>
+<a name="408"><span class="lineNum">     408 </span>            : }</a>
+<a name="409"><span class="lineNum">     409 </span>            : </a>
+<a name="410"><span class="lineNum">     410 </span>            : /// @brief Just for testing.</a>
+<a name="411"><span class="lineNum">     411 </span>            : /// @warning Grave consequences if used in production code.</a>
+<a name="412"><span class="lineNum">     412 </span><span class="lineCov">         15 : void _test_fixture_hal_i2c_reset_internals()</span></a>
+<a name="413"><span class="lineNum">     413 </span>            : {</a>
+<a name="414"><span class="lineNum">     414 </span><span class="lineCov">         15 :     current_i2c_transaction = NULL;</span></a>
+<a name="415"><span class="lineNum">     415 </span>            : </a>
+<a name="416"><span class="lineNum">     416 </span><span class="lineCov">         15 :     _current_i2c_transaction.target_addr = 0;</span></a>
+<a name="417"><span class="lineNum">     417 </span><span class="lineCov">         15 :     _current_i2c_transaction.i2c_op = HAL_I2C_OP_WRITE;</span></a>
+<a name="418"><span class="lineNum">     418 </span><span class="lineCov">         15 :     _current_i2c_transaction.expected_bytes_to_tx = 0;</span></a>
+<a name="419"><span class="lineNum">     419 </span><span class="lineCov">         15 :     _current_i2c_transaction.expected_bytes_to_rx = 0;</span></a>
+<a name="420"><span class="lineNum">     420 </span><span class="lineCov">         15 :     _current_i2c_transaction.processing_state = HAL_I2C_TXN_STATE_CREATED;</span></a>
+<a name="421"><span class="lineNum">     421 </span><span class="lineCov">         15 :     _current_i2c_transaction.transaction_result = HAL_I2C_TXN_RESULT_NONE;</span></a>
+<a name="422"><span class="lineNum">     422 </span><span class="lineCov">         15 :     _current_i2c_transaction.actual_bytes_received = 0;</span></a>
+<a name="423"><span class="lineNum">     423 </span><span class="lineCov">         15 :     _current_i2c_transaction.actual_bytes_transmitted = 0;</span></a>
+<a name="424"><span class="lineNum">     424 </span><span class="lineCov">         15 :     memset((void*)_current_i2c_transaction.tx_data, 0, sizeof(_current_i2c_transaction.tx_data));</span></a>
+<a name="425"><span class="lineNum">     425 </span><span class="lineCov">         15 :     memset((void*)_current_i2c_transaction.rx_data, 0, sizeof(_current_i2c_transaction.rx_data));</span></a>
+<a name="426"><span class="lineNum">     426 </span>            : </a>
+<a name="427"><span class="lineNum">     427 </span><span class="lineCov">         15 :     _tx_position = 0;</span></a>
+<a name="428"><span class="lineNum">     428 </span><span class="lineCov">         15 :     _rx_position = 0;</span></a>
+<a name="429"><span class="lineNum">     429 </span><span class="lineCov">         15 :     _tx_last_byte_written = false;</span></a>
+<a name="430"><span class="lineNum">     430 </span><span class="lineCov">         15 :     _rx_last_byte_read = false;</span></a>
+<a name="431"><span class="lineNum">     431 </span><span class="lineCov">         15 :     _tx_in_progress = false;</span></a>
+<a name="432"><span class="lineNum">     432 </span><span class="lineCov">         15 :     _rx_in_progress = false;</span></a>
+<a name="433"><span class="lineNum">     433 </span><span class="lineCov">         15 :     _error_occurred = false;</span></a>
+<a name="434"><span class="lineNum">     434 </span><span class="lineCov">         15 : }</span></a>
 <a name="435"><span class="lineNum">     435 </span>            : </a>
-<a name="436"><span class="lineNum">     436 </span>            :     // Set PB9 (i2c1 SDA pin) mode to alternate function.</a>
-<a name="437"><span class="lineNum">     437 </span><span class="lineCov">         15 :     GPIOB-&gt;MODER &amp;= ~BIT_18;</span></a>
-<a name="438"><span class="lineNum">     438 </span><span class="lineCov">         15 :     GPIOB-&gt;MODER |= BIT_19;</span></a>
-<a name="439"><span class="lineNum">     439 </span>            : </a>
-<a name="440"><span class="lineNum">     440 </span>            :     // Set PB8 alternate function type to I2C (AF04)</a>
-<a name="441"><span class="lineNum">     441 </span><span class="lineCov">         15 :     GPIOB-&gt;AFR[1] &amp;= ~(0xF &lt;&lt; (PIN_0 * AF_SHIFT_WIDTH));</span></a>
-<a name="442"><span class="lineNum">     442 </span><span class="lineCov">         15 :     GPIOB-&gt;AFR[1] |= (AF4_MASK &lt;&lt; (PIN_0 * AF_SHIFT_WIDTH));</span></a>
-<a name="443"><span class="lineNum">     443 </span>            : </a>
-<a name="444"><span class="lineNum">     444 </span>            :     // Set PB9 alternate function type to I2C (AF04)</a>
-<a name="445"><span class="lineNum">     445 </span><span class="lineCov">         15 :     GPIOB-&gt;AFR[1] &amp;= ~(0xF &lt;&lt; (PIN_1 * AF_SHIFT_WIDTH));</span></a>
-<a name="446"><span class="lineNum">     446 </span><span class="lineCov">         15 :     GPIOB-&gt;AFR[1] |= (AF4_MASK &lt;&lt; (PIN_1 * AF_SHIFT_WIDTH));</span></a>
-<a name="447"><span class="lineNum">     447 </span>            : </a>
-<a name="448"><span class="lineNum">     448 </span>            :     // Open drain</a>
-<a name="449"><span class="lineNum">     449 </span><span class="lineCov">         15 :     GPIOB-&gt;OTYPER |= (GPIO_OTYPER_OT_8 | GPIO_OTYPER_OT_9);</span></a>
-<a name="450"><span class="lineNum">     450 </span><span class="lineCov">         15 : }</span></a>
-<a name="451"><span class="lineNum">     451 </span>            : </a>
-<a name="452"><span class="lineNum">     452 </span><span class="lineCov">         15 : static void configure_peripheral()</span></a>
-<a name="453"><span class="lineNum">     453 </span>            : {</a>
-<a name="454"><span class="lineNum">     454 </span>            :     // Send the clock to I2C1</a>
-<a name="455"><span class="lineNum">     455 </span><span class="lineCov">         15 :     RCC-&gt;APB1ENR |= RCC_APB1ENR_I2C1EN;</span></a>
-<a name="456"><span class="lineNum">     456 </span>            : </a>
-<a name="457"><span class="lineNum">     457 </span>            :     // Need to set the APB1 Clock frequency in the CR2 register.</a>
-<a name="458"><span class="lineNum">     458 </span>            :     // With no dividers, it is the same as the System Frequency of 16 MHz.</a>
-<a name="459"><span class="lineNum">     459 </span><span class="lineCov">         15 :     I2C1-&gt;CR2 &amp;= ~(I2C_CR2_FREQ);</span></a>
-<a name="460"><span class="lineNum">     460 </span><span class="lineCov">         15 :     I2C1-&gt;CR2 |= (SYS_FREQ_MHZ &amp; I2C_CR2_FREQ);</span></a>
+<a name="436"><span class="lineNum">     436 </span>            : // These pins are broken out right next to each other on the dev board.</a>
+<a name="437"><span class="lineNum">     437 </span>            : // And no interference from other peripherals.</a>
+<a name="438"><span class="lineNum">     438 </span>            : // PB8 - I2C1 SCL</a>
+<a name="439"><span class="lineNum">     439 </span>            : // PB9 - I2C1 SDA</a>
+<a name="440"><span class="lineNum">     440 </span>            : // Need to bring up bus from port B, set these pins in AF4.</a>
+<a name="441"><span class="lineNum">     441 </span><span class="lineCov">         15 : static void configure_gpio()</span></a>
+<a name="442"><span class="lineNum">     442 </span>            : {</a>
+<a name="443"><span class="lineNum">     443 </span>            :     // Enable Bus.</a>
+<a name="444"><span class="lineNum">     444 </span><span class="lineCov">         15 :     RCC-&gt;AHB1ENR |= RCC_AHB1ENR_GPIOBEN;</span></a>
+<a name="445"><span class="lineNum">     445 </span>            : </a>
+<a name="446"><span class="lineNum">     446 </span>            :     // Set PB8 (i2c1 SCL pin) mode to alternate function.</a>
+<a name="447"><span class="lineNum">     447 </span><span class="lineCov">         15 :     GPIOB-&gt;MODER &amp;= ~BIT_16;</span></a>
+<a name="448"><span class="lineNum">     448 </span><span class="lineCov">         15 :     GPIOB-&gt;MODER |= BIT_17;</span></a>
+<a name="449"><span class="lineNum">     449 </span>            : </a>
+<a name="450"><span class="lineNum">     450 </span>            :     // Set PB9 (i2c1 SDA pin) mode to alternate function.</a>
+<a name="451"><span class="lineNum">     451 </span><span class="lineCov">         15 :     GPIOB-&gt;MODER &amp;= ~BIT_18;</span></a>
+<a name="452"><span class="lineNum">     452 </span><span class="lineCov">         15 :     GPIOB-&gt;MODER |= BIT_19;</span></a>
+<a name="453"><span class="lineNum">     453 </span>            : </a>
+<a name="454"><span class="lineNum">     454 </span>            :     // Set PB8 alternate function type to I2C (AF04)</a>
+<a name="455"><span class="lineNum">     455 </span><span class="lineCov">         15 :     GPIOB-&gt;AFR[1] &amp;= ~(0xF &lt;&lt; (PIN_0 * AF_SHIFT_WIDTH));</span></a>
+<a name="456"><span class="lineNum">     456 </span><span class="lineCov">         15 :     GPIOB-&gt;AFR[1] |= (AF4_MASK &lt;&lt; (PIN_0 * AF_SHIFT_WIDTH));</span></a>
+<a name="457"><span class="lineNum">     457 </span>            : </a>
+<a name="458"><span class="lineNum">     458 </span>            :     // Set PB9 alternate function type to I2C (AF04)</a>
+<a name="459"><span class="lineNum">     459 </span><span class="lineCov">         15 :     GPIOB-&gt;AFR[1] &amp;= ~(0xF &lt;&lt; (PIN_1 * AF_SHIFT_WIDTH));</span></a>
+<a name="460"><span class="lineNum">     460 </span><span class="lineCov">         15 :     GPIOB-&gt;AFR[1] |= (AF4_MASK &lt;&lt; (PIN_1 * AF_SHIFT_WIDTH));</span></a>
 <a name="461"><span class="lineNum">     461 </span>            : </a>
-<a name="462"><span class="lineNum">     462 </span>            :     // Time to rise (TRISE) register. Set to 17 via the calculation</a>
-<a name="463"><span class="lineNum">     463 </span>            :     // Assumed 1000 ns SCL clock rise time (maximum permitted for I2C Standard Mode)</a>
-<a name="464"><span class="lineNum">     464 </span>            :     // Peripheral's clock period (1 / SYSTEM_FREQ_MHZ)</a>
-<a name="465"><span class="lineNum">     465 </span>            :     // (1000ns / 62.5) = 17 OR SYSTEM_FREQ_MHZ + 1 = 17. Either calc works.</a>
-<a name="466"><span class="lineNum">     466 </span><span class="lineCov">         15 :     size_t trise_reg_val = SYS_FREQ_MHZ + 1;</span></a>
-<a name="467"><span class="lineNum">     467 </span><span class="lineCov">         15 :     I2C1-&gt;TRISE &amp;= ~(I2C_TRISE_TRISE);</span></a>
-<a name="468"><span class="lineNum">     468 </span><span class="lineCov">         15 :     I2C1-&gt;TRISE |= (trise_reg_val &amp; I2C_TRISE_TRISE);</span></a>
-<a name="469"><span class="lineNum">     469 </span>            : </a>
-<a name="470"><span class="lineNum">     470 </span>            :     // Set CCR.</a>
-<a name="471"><span class="lineNum">     471 </span>            :     // We want to setup CCR so that the peripheral can count up ticks of the</a>
-<a name="472"><span class="lineNum">     472 </span>            :     // peripheral bus clock, and use that count to create the SCL clock at 100kHz for</a>
-<a name="473"><span class="lineNum">     473 </span>            :     // Standard Mode.</a>
-<a name="474"><span class="lineNum">     474 </span>            :     // 100 kHz SCL means 1 / 100kHz period of 10 microseconds.</a>
-<a name="475"><span class="lineNum">     475 </span>            :     // So we need to transition the SCL clock every ~5 microseconds.</a>
-<a name="476"><span class="lineNum">     476 </span>            :     // On a 16 MHz bus clock with a tick every 62.5 nanoseconds, this means</a>
-<a name="477"><span class="lineNum">     477 </span>            :     // we need to transition the SCL line every 80 ticks to achieve 100kHz SCL line.</a>
-<a name="478"><span class="lineNum">     478 </span><span class="lineCov">         15 :     size_t ticks_between_scl_transitions = 80;</span></a>
-<a name="479"><span class="lineNum">     479 </span><span class="lineCov">         15 :     I2C1-&gt;CCR &amp;= ~(I2C_CCR_CCR);</span></a>
-<a name="480"><span class="lineNum">     480 </span><span class="lineCov">         15 :     I2C1-&gt;CCR |= (ticks_between_scl_transitions &amp; I2C_CCR_CCR);</span></a>
-<a name="481"><span class="lineNum">     481 </span>            : </a>
-<a name="482"><span class="lineNum">     482 </span>            :     // Standard mode</a>
-<a name="483"><span class="lineNum">     483 </span><span class="lineCov">         15 :     I2C1-&gt;CCR &amp;= ~I2C_CCR_FS;</span></a>
-<a name="484"><span class="lineNum">     484 </span>            : </a>
-<a name="485"><span class="lineNum">     485 </span>            :     // Enable the peripheral.</a>
-<a name="486"><span class="lineNum">     486 </span><span class="lineCov">         15 :     I2C1-&gt;CR1 |= I2C_CR1_PE;</span></a>
-<a name="487"><span class="lineNum">     487 </span><span class="lineCov">         15 : }</span></a>
-<a name="488"><span class="lineNum">     488 </span>            : </a>
-<a name="489"><span class="lineNum">     489 </span><span class="lineCov">         15 : static void configure_interrupts()</span></a>
-<a name="490"><span class="lineNum">     490 </span>            : {</a>
-<a name="491"><span class="lineNum">     491 </span><span class="lineCov">         15 :     I2C1-&gt;CR2 |= I2C_CR2_ITEVTEN;</span></a>
-<a name="492"><span class="lineNum">     492 </span><span class="lineCov">         15 :     I2C1-&gt;CR2 |= I2C_CR2_ITERREN;</span></a>
-<a name="493"><span class="lineNum">     493 </span><span class="lineCov">         15 :     NVIC_EnableIRQ(I2C1_EV_IRQn);</span></a>
-<a name="494"><span class="lineNum">     494 </span><span class="lineCov">         15 :     NVIC_EnableIRQ(I2C1_ER_IRQn);</span></a>
-<a name="495"><span class="lineNum">     495 </span><span class="lineCov">         15 : }</span></a>
-<a name="496"><span class="lineNum">     496 </span>            : </a>
-<a name="497"><span class="lineNum">     497 </span><span class="lineCov">         12 : static bool current_transaction_is_valid()</span></a>
-<a name="498"><span class="lineNum">     498 </span>            : {</a>
-<a name="499"><span class="lineNum">     499 </span><span class="lineCov">         24 :     return (current_i2c_transaction &amp;&amp;</span></a>
-<a name="500"><span class="lineNum">     500 </span><span class="lineCov">         23 :             ENUM_IN_RANGE(current_i2c_transaction-&gt;i2c_op, _HAL_I2C_OP_MIN, _HAL_I2C_OP_MAX) &amp;&amp;</span></a>
-<a name="501"><span class="lineNum">     501 </span><span class="lineCov">         11 :             current_i2c_transaction-&gt;processing_state == HAL_I2C_TXN_STATE_QUEUED);</span></a>
-<a name="502"><span class="lineNum">     502 </span>            : }</a>
-<a name="503"><span class="lineNum">     503 </span>            : </a>
-<a name="504"><span class="lineNum">     504 </span><span class="lineCov">         21 : static bool load_new_transaction()</span></a>
-<a name="505"><span class="lineNum">     505 </span>            : {</a>
-<a name="506"><span class="lineNum">     506 </span><span class="lineCov">         21 :     return (I2C_QUEUE_STATUS_SUCCESS == i2c_transaction_queue_get_next(&amp;current_i2c_transaction) &amp;&amp;</span></a>
-<a name="507"><span class="lineNum">     507 </span>            :             current_i2c_transaction);</a>
-<a name="508"><span class="lineNum">     508 </span>            : }</a>
+<a name="462"><span class="lineNum">     462 </span>            :     // Open drain</a>
+<a name="463"><span class="lineNum">     463 </span><span class="lineCov">         15 :     GPIOB-&gt;OTYPER |= (GPIO_OTYPER_OT_8 | GPIO_OTYPER_OT_9);</span></a>
+<a name="464"><span class="lineNum">     464 </span><span class="lineCov">         15 : }</span></a>
+<a name="465"><span class="lineNum">     465 </span>            : </a>
+<a name="466"><span class="lineNum">     466 </span><span class="lineCov">         15 : static void configure_peripheral()</span></a>
+<a name="467"><span class="lineNum">     467 </span>            : {</a>
+<a name="468"><span class="lineNum">     468 </span>            :     // Send the clock to I2C1</a>
+<a name="469"><span class="lineNum">     469 </span><span class="lineCov">         15 :     RCC-&gt;APB1ENR |= RCC_APB1ENR_I2C1EN;</span></a>
+<a name="470"><span class="lineNum">     470 </span>            : </a>
+<a name="471"><span class="lineNum">     471 </span>            :     // Need to set the APB1 Clock frequency in the CR2 register.</a>
+<a name="472"><span class="lineNum">     472 </span>            :     // With no dividers, it is the same as the System Frequency of 16 MHz.</a>
+<a name="473"><span class="lineNum">     473 </span><span class="lineCov">         15 :     I2C1-&gt;CR2 &amp;= ~(I2C_CR2_FREQ);</span></a>
+<a name="474"><span class="lineNum">     474 </span><span class="lineCov">         15 :     I2C1-&gt;CR2 |= (SYS_FREQ_MHZ &amp; I2C_CR2_FREQ);</span></a>
+<a name="475"><span class="lineNum">     475 </span>            : </a>
+<a name="476"><span class="lineNum">     476 </span>            :     // Time to rise (TRISE) register. Set to 17 via the calculation</a>
+<a name="477"><span class="lineNum">     477 </span>            :     // Assumed 1000 ns SCL clock rise time (maximum permitted for I2C Standard Mode)</a>
+<a name="478"><span class="lineNum">     478 </span>            :     // Peripheral's clock period (1 / SYSTEM_FREQ_MHZ)</a>
+<a name="479"><span class="lineNum">     479 </span>            :     // (1000ns / 62.5) = 17 OR SYSTEM_FREQ_MHZ + 1 = 17. Either calc works.</a>
+<a name="480"><span class="lineNum">     480 </span><span class="lineCov">         15 :     size_t trise_reg_val = SYS_FREQ_MHZ + 1;</span></a>
+<a name="481"><span class="lineNum">     481 </span><span class="lineCov">         15 :     I2C1-&gt;TRISE &amp;= ~(I2C_TRISE_TRISE);</span></a>
+<a name="482"><span class="lineNum">     482 </span><span class="lineCov">         15 :     I2C1-&gt;TRISE |= (trise_reg_val &amp; I2C_TRISE_TRISE);</span></a>
+<a name="483"><span class="lineNum">     483 </span>            : </a>
+<a name="484"><span class="lineNum">     484 </span>            :     // Set CCR.</a>
+<a name="485"><span class="lineNum">     485 </span>            :     // We want to setup CCR so that the peripheral can count up ticks of the</a>
+<a name="486"><span class="lineNum">     486 </span>            :     // peripheral bus clock, and use that count to create the SCL clock at 100kHz for</a>
+<a name="487"><span class="lineNum">     487 </span>            :     // Standard Mode.</a>
+<a name="488"><span class="lineNum">     488 </span>            :     // 100 kHz SCL means 1 / 100kHz period of 10 microseconds.</a>
+<a name="489"><span class="lineNum">     489 </span>            :     // So we need to transition the SCL clock every ~5 microseconds.</a>
+<a name="490"><span class="lineNum">     490 </span>            :     // On a 16 MHz bus clock with a tick every 62.5 nanoseconds, this means</a>
+<a name="491"><span class="lineNum">     491 </span>            :     // we need to transition the SCL line every 80 ticks to achieve 100kHz SCL line.</a>
+<a name="492"><span class="lineNum">     492 </span><span class="lineCov">         15 :     size_t ticks_between_scl_transitions = 80;</span></a>
+<a name="493"><span class="lineNum">     493 </span><span class="lineCov">         15 :     I2C1-&gt;CCR &amp;= ~(I2C_CCR_CCR);</span></a>
+<a name="494"><span class="lineNum">     494 </span><span class="lineCov">         15 :     I2C1-&gt;CCR |= (ticks_between_scl_transitions &amp; I2C_CCR_CCR);</span></a>
+<a name="495"><span class="lineNum">     495 </span>            : </a>
+<a name="496"><span class="lineNum">     496 </span>            :     // Standard mode</a>
+<a name="497"><span class="lineNum">     497 </span><span class="lineCov">         15 :     I2C1-&gt;CCR &amp;= ~I2C_CCR_FS;</span></a>
+<a name="498"><span class="lineNum">     498 </span>            : </a>
+<a name="499"><span class="lineNum">     499 </span>            :     // Enable the peripheral.</a>
+<a name="500"><span class="lineNum">     500 </span><span class="lineCov">         15 :     I2C1-&gt;CR1 |= I2C_CR1_PE;</span></a>
+<a name="501"><span class="lineNum">     501 </span><span class="lineCov">         15 : }</span></a>
+<a name="502"><span class="lineNum">     502 </span>            : </a>
+<a name="503"><span class="lineNum">     503 </span><span class="lineCov">         15 : static void configure_interrupts()</span></a>
+<a name="504"><span class="lineNum">     504 </span>            : {</a>
+<a name="505"><span class="lineNum">     505 </span><span class="lineCov">         15 :     I2C1-&gt;CR2 |= I2C_CR2_ITEVTEN;</span></a>
+<a name="506"><span class="lineNum">     506 </span><span class="lineCov">         15 :     I2C1-&gt;CR2 |= I2C_CR2_ITERREN;</span></a>
+<a name="507"><span class="lineNum">     507 </span><span class="lineCov">         15 :     NVIC_EnableIRQ(I2C1_EV_IRQn);</span></a>
+<a name="508"><span class="lineNum">     508 </span><span class="lineCov">         15 :     NVIC_EnableIRQ(I2C1_ER_IRQn);</span></a>
+<a name="509"><span class="lineNum">     509 </span><span class="lineCov">         15 : }</span></a>
+<a name="510"><span class="lineNum">     510 </span>            : </a>
+<a name="511"><span class="lineNum">     511 </span><span class="lineCov">         12 : static bool current_transaction_is_valid()</span></a>
+<a name="512"><span class="lineNum">     512 </span>            : {</a>
+<a name="513"><span class="lineNum">     513 </span><span class="lineCov">         24 :     return (current_i2c_transaction &amp;&amp;</span></a>
+<a name="514"><span class="lineNum">     514 </span><span class="lineCov">         23 :             ENUM_IN_RANGE(current_i2c_transaction-&gt;i2c_op, _HAL_I2C_OP_MIN, _HAL_I2C_OP_MAX) &amp;&amp;</span></a>
+<a name="515"><span class="lineNum">     515 </span><span class="lineCov">         11 :             current_i2c_transaction-&gt;processing_state == HAL_I2C_TXN_STATE_QUEUED);</span></a>
+<a name="516"><span class="lineNum">     516 </span>            : }</a>
+<a name="517"><span class="lineNum">     517 </span>            : </a>
+<a name="518"><span class="lineNum">     518 </span><span class="lineCov">         21 : static bool load_new_transaction()</span></a>
+<a name="519"><span class="lineNum">     519 </span>            : {</a>
+<a name="520"><span class="lineNum">     520 </span><span class="lineCov">         21 :     return (I2C_QUEUE_STATUS_SUCCESS == i2c_transaction_queue_get_next(&amp;current_i2c_transaction) &amp;&amp;</span></a>
+<a name="521"><span class="lineNum">     521 </span>            :             current_i2c_transaction);</a>
+<a name="522"><span class="lineNum">     522 </span>            : }</a>
 </pre>
       </td>
     </tr>

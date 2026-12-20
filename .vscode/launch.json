@@ -31,7 +31,7 @@
             "type": "cortex-debug",
             "servertype": "external",
             "gdbTarget": "host.docker.internal:3333",
-            "gdbPath": "/usr/bin/gdb-multiarch",
+            "gdbPath": "/usr/bin/gdb",
             "runToEntryPoint": "main",
             "device": "STM32F446RE",
             "liveWatch": {

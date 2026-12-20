@@ -351,7 +351,21 @@ hal_status_t hal_i2c_transaction_servicer()
                 current_i2c_transaction->processing_state = HAL_I2C_TXN_STATE_PROCESSING;
 
                 // Copy the transaction to memory that belongs to the ISR.
-                _current_i2c_transaction = *current_i2c_transaction;
+                _current_i2c_transaction.target_addr = current_i2c_transaction->target_addr;
+                _current_i2c_transaction.i2c_op = current_i2c_transaction->i2c_op;
+                _current_i2c_transaction.expected_bytes_to_tx = current_i2c_transaction->expected_bytes_to_tx;
+                _current_i2c_transaction.expected_bytes_to_rx = current_i2c_transaction->expected_bytes_to_rx;
+
+                _current_i2c_transaction.processing_state = current_i2c_transaction->processing_state;
+
+                _current_i2c_transaction.transaction_result = HAL_I2C_TXN_RESULT_NONE;
+                _current_i2c_transaction.actual_bytes_received = 0;
+                _current_i2c_transaction.actual_bytes_transmitted = 0;
+
+                for (int i = 0; i < _current_i2c_transaction.expected_bytes_to_tx; ++i)
+                {
+                    _current_i2c_transaction.tx_data[i] = current_i2c_transaction->tx_data[i];
+                }
 
                 // Set up the control variables.
                 _error_occurred = false;
